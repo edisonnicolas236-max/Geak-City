@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geek City | A cidade da galera geek</title>
+  <meta name="description" content="Geek City: comunidade de games, anime e cultura pop com chat ativo, drops e sorteios de recompensas reais.">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS e Lucide Icons via CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    // Tokens do tema: cores neon e fontes
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: '#09090B',
+            neon: { blue: '#3B82F6', violet: '#8B5CF6', cyan: '#22D3EE' }
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background: #09090B; color: #E4E4E7; }
+
+    /* Glassmorphism dos cards */
+    .glass {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .card:hover { transform: translateY(-6px); border-color: var(--c); box-shadow: 0 12px 40px -12px var(--c); }
+
+    /* Gradiente neon reutilizável */
+    .grad-text { background: linear-gradient(90deg,#22D3EE,#3B82F6 45%,#8B5CF6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn-neon { background: linear-gradient(90deg,#3B82F6,#8B5CF6); transition: transform .2s ease, box-shadow .2s ease; }
+    .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 8px 30px -6px rgba(139,92,246,.7); }
+
+    /* Prédios do hero: janelas acendem aos poucos (único movimento ambiente da página) */
+    @keyframes blink { 0%,100% { opacity: .15 } 50% { opacity: 1 } }
+    .win { animation: blink 4s ease-in-out infinite; }
+
+    /* Pulso do status ao vivo */
+    @keyframes ping2 { 75%,100% { transform: scale(2.2); opacity: 0 } }
+    .live::after { content:""; position:absolute; inset:0; border-radius:9999px; background:#22C55E; animation: ping2 1.8s infinite; }
+
+    /* Acordeão suave */
+    .acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .acc.open { grid-template-rows: 1fr; }
+    .acc > div { overflow: hidden; }
+
+    /* Foco visível para teclado */
+    :focus-visible { outline: 2px solid #22D3EE; outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .win, .live::after { animation: none; }
+      .card, .btn-neon, .acc { transition: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased">
+
+  <!-- ============ NAVBAR FIXA ============ -->
+  <header class="fixed top-0 inset-x-0 z-40 glass border-x-0 border-t-0">
+    <nav class="max-w-6xl mx-auto flex items-center justify-between px-5 h-16" aria-label="Principal">
+      <a href="#topo" class="font-display font-bold text-xl tracking-wide grad-text">GEEK CITY</a>
+
+      <!-- Links desktop -->
+      <ul class="hidden md:flex items-center gap-8 text-sm text-zinc-300">
+        <li><a class="hover:text-neon-cyan transition" href="#sobre">Sobre</a></li>
+        <li><a class="hover:text-neon-cyan transition" href="#beneficios">Benefícios</a></li>
+        <li><a class="hover:text-neon-cyan transition" href="#sorteios">Sorteios</a></li>
+        <li><a class="hover:text-neon-cyan transition" href="#parcerias">Parcerias</a></li>
+      </ul>
+
+      <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="hidden md:inline-flex btn-neon text-white text-sm font-semibold px-5 py-2.5 rounded-full">Entrar na Comunidade</a>
+
+      <!-- Botão do menu mobile -->
+      <button id="menuBtn" class="md:hidden p-2 rounded-lg hover:bg-white/10" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
+        <i data-lucide="menu" id="menuIcon" class="w-6 h-6"></i>
+      </button>
+    </nav>
+
+    <!-- Menu mobile -->
+    <div id="mobileMenu" class="hidden md:hidden px-5 pb-5 pt-1 border-t border-white/10 bg-base/95">
+      <ul class="flex flex-col gap-1 text-zinc-200">
+        <li><a class="mlink block py-3" href="#sobre">Sobre</a></li>
+        <li><a class="mlink block py-3" href="#beneficios">Benefícios</a></li>
+        <li><a class="mlink block py-3" href="#sorteios">Sorteios</a></li>
+        <li><a class="mlink block py-3" href="#parcerias">Parcerias</a></li>
+      </ul>
+      <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="btn-neon block text-center text-white font-semibold py-3 rounded-full mt-2">Entrar na Comunidade</a>
+    </div>
+  </header>
+
+  <main id="topo">
+
+    <!-- ============ HERO ============ -->
+    <section class="relative overflow-hidden pt-32 pb-0 px-5">
+      <!-- Brilhos de fundo -->
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full bg-neon-violet/20 blur-[120px] pointer-events-none"></div>
+      <div class="absolute top-40 -right-32 w-[420px] h-[420px] rounded-full bg-neon-cyan/10 blur-[110px] pointer-events-none"></div>
+
+      <div class="relative max-w-3xl mx-auto text-center">
+        <!-- Widget de status da comunidade -->
+        <div class="glass inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-full px-5 py-2 text-sm text-zinc-300 mb-8">
+          <span class="inline-flex items-center gap-2">
+            <span class="relative flex w-2.5 h-2.5"><span class="live relative w-2.5 h-2.5 rounded-full bg-green-500"></span></span>
+            Comunidade ativa
+          </span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="message-circle" class="w-4 h-4 text-neon-cyan"></i> Chat aberto</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="gift" class="w-4 h-4 text-neon-violet"></i> Drops rolando</span>
+        </div>
+
+        <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-tight">
+          A maior comunidade de <span class="grad-text">interação, games e cultura geek</span> do Brasil
+        </h1>
+        <p class="mt-6 text-lg text-zinc-400 max-w-xl mx-auto">
+          Chega mais, monta seu squad, fala de anime até de madrugada e concorre a prêmios de verdade. A Geek City é a cidade onde todo nerd tem lugar.
+        </p>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="btn-neon inline-flex items-center gap-2 text-white font-semibold px-8 py-4 rounded-full text-base">
+            <i data-lucide="rocket" class="w-5 h-5"></i> Entrar na Geek City
+          </a>
+          <!-- Botão copiar link -->
+          <button id="copyBtn" class="glass inline-flex items-center gap-2 font-medium px-6 py-4 rounded-full hover:bg-white/10 transition">
+            <i data-lucide="link" class="w-5 h-5 text-neon-cyan" id="copyIcon"></i>
+            <span id="copyText">Copiar link de convite</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Skyline neon (gerada por JS lá embaixo) -->
+      <svg id="skyline" class="relative w-full max-w-5xl mx-auto mt-14 block" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1E1B4B"/><stop offset="1" stop-color="#09090B"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </section>
+
+    <!-- ============ SOBRE / O QUE VOCÊ ENCONTRA ============ -->
+    <section id="sobre" class="px-5 py-24 max-w-6xl mx-auto">
+      <div class="max-w-2xl mb-14">
+        <h2 class="font-display font-bold text-3xl md:text-4xl">O que você encontra aqui</h2>
+        <p class="mt-4 text-zinc-400">Nada de comunidade parada. Aqui tem papo todo dia, gente de verdade e sempre alguma coisa rolando.</p>
+      </div>
+
+      <div id="beneficios" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 scroll-mt-24">
+        <article class="glass card rounded-2xl p-6" style="--c:#22D3EE">
+          <div class="w-12 h-12 rounded-xl bg-neon-cyan/15 text-neon-cyan flex items-center justify-center mb-5"><i data-lucide="messages-square" class="w-6 h-6"></i></div>
+          <h3 class="font-display font-bold text-lg mb-2">Comunidade e interação</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Chat sempre ativo e espaços pra trocar ideia, fazer amizades e conversar sobre tudo, do meme do dia ao papo aleatório.</p>
+        </article>
+
+        <article class="glass card rounded-2xl p-6" style="--c:#8B5CF6">
+          <div class="w-12 h-12 rounded-xl bg-neon-violet/15 text-neon-violet flex items-center justify-center mb-5"><i data-lucide="clapperboard" class="w-6 h-6"></i></div>
+          <h3 class="font-display font-bold text-lg mb-2">Cultura geek e anime</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Um canto só pra animes, séries, filmes, mangás e as novidades do mundo pop. Spoiler tem área separada, relaxa.</p>
+        </article>
+
+        <article class="glass card rounded-2xl p-6" style="--c:#3B82F6">
+          <div class="w-12 h-12 rounded-xl bg-neon-blue/15 text-neon-blue flex items-center justify-center mb-5"><i data-lucide="gamepad-2" class="w-6 h-6"></i></div>
+          <h3 class="font-display font-bold text-lg mb-2">Games e jogatina</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Monte seu squad, jogue junto, compartilhe seus melhores clipes e debata os lançamentos que estão bombando.</p>
+        </article>
+
+        <article class="glass card rounded-2xl p-6" style="--c:#22D3EE">
+          <div class="w-12 h-12 rounded-xl bg-neon-cyan/15 text-neon-cyan flex items-center justify-center mb-5"><i data-lucide="gift" class="w-6 h-6"></i></div>
+          <h3 class="font-display font-bold text-lg mb-2">Drops e sorteios</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Eventos frequentes com recompensas reais: assinaturas como Nitro e Spotify Premium, gift cards e itens exclusivos.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ DESTAQUE: DROPS E RECOMPENSAS ============ -->
+    <section id="sorteios" class="px-5 pb-24 max-w-6xl mx-auto scroll-mt-24">
+      <div class="relative overflow-hidden rounded-3xl border border-neon-violet/40 p-8 md:p-14"
+           style="background: radial-gradient(circle at 85% 20%, rgba(139,92,246,.35), transparent 55%), radial-gradient(circle at 10% 90%, rgba(34,211,238,.18), transparent 50%), #0F0F1A;">
+        <div class="max-w-xl">
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30 rounded-full px-3 py-1 mb-5">
+            <i data-lucide="zap" class="w-4 h-4"></i> Drop liberado de tempos em tempos
+          </span>
+          <h2 class="font-display font-bold text-3xl md:text-5xl leading-tight">Quem tá dentro, <span class="grad-text">leva o loot</span></h2>
+          <p class="mt-5 text-zinc-300 text-lg">Os drops e sorteios são anunciados dentro da comunidade, e quem tá por lá na hora sai na frente. Entrar demora um minuto. Perder o prêmio, bem mais.</p>
+          <ul class="mt-6 grid grid-cols-2 gap-3 text-sm text-zinc-200">
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-neon-cyan"></i> Nitro</li>
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-neon-cyan"></i> Spotify Premium</li>
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-neon-cyan"></i> Gift cards</li>
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-neon-cyan"></i> Itens exclusivos</li>
+          </ul>
+          <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="btn-neon mt-8 inline-flex items-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full">
+            <i data-lucide="trophy" class="w-5 h-5"></i> Quero concorrer
+          </a>
+        </div>
+        <!-- Ícone decorativo grande -->
+        <i data-lucide="gift" class="hidden md:block absolute right-14 top-1/2 -translate-y-1/2 w-52 h-52 text-neon-violet/40" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- ============ PARCERIAS ============ -->
+    <section id="parcerias" class="px-5 pb-24 max-w-6xl mx-auto scroll-mt-24">
+      <div class="glass rounded-3xl p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h2 class="font-display font-bold text-3xl md:text-4xl">Bora crescer junto?</h2>
+          <p class="mt-4 text-zinc-400">A Geek City tá aberta pra parcerias com outras comunidades e criadores de conteúdo. A ideia é somar, divulgar um ao outro e fazer evento junto.</p>
+          <button id="openModal" class="btn-neon mt-8 inline-flex items-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full">
+            <i data-lucide="handshake" class="w-5 h-5"></i> Quero ser Parceiro
+          </button>
+        </div>
+        <ul class="space-y-4">
+          <li class="flex gap-3"><i data-lucide="users" class="w-5 h-5 mt-0.5 text-neon-cyan shrink-0"></i><span><strong class="text-white">Comunidade ativa:</strong> gente conversando de verdade, não só número no contador.</span></li>
+          <li class="flex gap-3"><i data-lucide="shield-check" class="w-5 h-5 mt-0.5 text-neon-violet shrink-0"></i><span><strong class="text-white">Ambiente saudável:</strong> sem toxicidade, golpe ou conteúdo impróprio.</span></li>
+          <li class="flex gap-3"><i data-lucide="target" class="w-5 h-5 mt-0.5 text-neon-blue shrink-0"></i><span><strong class="text-white">Tema parecido:</strong> games, anime, cultura pop ou assuntos que a galera curta.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="faq" class="px-5 pb-24 max-w-3xl mx-auto">
+      <h2 class="font-display font-bold text-3xl md:text-4xl mb-8 text-center">Ficou na dúvida?</h2>
+      <div class="space-y-3" id="faqList">
+
+        <div class="glass rounded-2xl">
+          <button class="faq-btn w-full flex items-center justify-between gap-4 text-left px-6 py-5 font-semibold" aria-expanded="false">
+            Como participar dos sorteios?
+            <i data-lucide="chevron-down" class="w-5 h-5 shrink-0 text-neon-cyan transition-transform"></i>
+          </button>
+          <div class="acc"><div><p class="px-6 pb-5 text-zinc-400">É só entrar na comunidade e ficar de olho nos avisos. Quando um drop ou sorteio abrir, as regras vêm junto no anúncio. Quem está por lá na hora tem mais chance de pegar.</p></div></div>
+        </div>
+
+        <div class="glass rounded-2xl">
+          <button class="faq-btn w-full flex items-center justify-between gap-4 text-left px-6 py-5 font-semibold" aria-expanded="false">
+            Como fechar parceria?
+            <i data-lucide="chevron-down" class="w-5 h-5 shrink-0 text-neon-cyan transition-transform"></i>
+          </button>
+          <div class="acc"><div><p class="px-6 pb-5 text-zinc-400">Clique em “Quero ser Parceiro” na seção de parcerias e siga o passo a passo para falar com a nossa equipe. Conta quem você é, o tamanho da sua comunidade e o que tem em mente.</p></div></div>
+        </div>
+
+        <div class="glass rounded-2xl">
+          <button class="faq-btn w-full flex items-center justify-between gap-4 text-left px-6 py-5 font-semibold" aria-expanded="false">
+            Quais temas e jogos são o foco da comunidade?
+            <i data-lucide="chevron-down" class="w-5 h-5 shrink-0 text-neon-cyan transition-transform"></i>
+          </button>
+          <div class="acc"><div><p class="px-6 pb-5 text-zinc-400">Games de vários estilos, anime, mangá, séries, filmes e tudo que vem do mundo pop. Tem espaço pra jogo competitivo, pra jogatina casual e pra quem só quer trocar ideia.</p></div></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-white/10 px-5 py-14 text-center">
+    <p class="font-display font-bold text-2xl grad-text">GEEK CITY</p>
+    <p class="mt-3 text-zinc-400">Sua cidade, seu squad, seu loot.</p>
+    <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="btn-neon mt-6 inline-flex items-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full">
+      <i data-lucide="log-in" class="w-5 h-5"></i> Entrar na Geek City
+    </a>
+    <p class="mt-10 text-sm text-zinc-600">© <span id="year">2026</span> Geek City. Todos os direitos reservados à comunidade.</p>
+  </footer>
+
+  <!-- ============ MODAL DE PARCERIA ============ -->
+  <div id="modal" class="hidden fixed inset-0 z-50 items-center justify-center p-5 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass bg-zinc-900/90 rounded-3xl max-w-md w-full p-8 relative">
+      <button id="closeModal" class="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10" aria-label="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="w-12 h-12 rounded-xl bg-neon-violet/15 text-neon-violet flex items-center justify-center mb-4"><i data-lucide="handshake" class="w-6 h-6"></i></div>
+      <h3 id="modalTitle" class="font-display font-bold text-2xl mb-3">Como fechar parceria</h3>
+      <ol class="space-y-3 text-zinc-300 text-sm list-decimal list-inside">
+        <li>Entre na Geek City pelo link de convite.</li>
+        <li>Procure o canal de parcerias e chame a equipe.</li>
+        <li>Mande o link da sua comunidade ou canal, o tamanho e a proposta.</li>
+        <li>A gente analisa e responde por lá, sem enrolação.</li>
+      </ol>
+      <!-- Troque pelo contato oficial da sua equipe, se quiser -->
+      <a href="https://discord.gg/kjnKmTCAEj" target="_blank" rel="noopener" class="btn-neon mt-7 block text-center text-white font-semibold py-3 rounded-full">Entrar e falar com a equipe</a>
+    </div>
+  </div>
+
+  <script>
+    /* ===== CONFIG: troque pelo seu link real de convite ===== */
+    const INVITE_LINK = 'https://discord.gg/kjnKmTCAEj';
+
+    // Inicia os ícones Lucide
+    lucide.createIcons();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ===== Menu mobile ===== */
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    function toggleMenu(open) {
+      mobileMenu.classList.toggle('hidden', !open);
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.querySelector('svg, i').outerHTML = `<i data-lucide="${open ? 'x' : 'menu'}" class="w-6 h-6"></i>`;
+      lucide.createIcons();
+    }
+    menuBtn.addEventListener('click', () => toggleMenu(mobileMenu.classList.contains('hidden')));
+    document.querySelectorAll('.mlink').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+    /* ===== Acordeão do FAQ (um aberto por vez) ===== */
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = btn.nextElementSibling;
+        const willOpen = !panel.classList.contains('open');
+        document.querySelectorAll('.faq-btn').forEach(b => {
+          b.nextElementSibling.classList.remove('open');
+          b.setAttribute('aria-expanded', 'false');
+          b.querySelector('svg').style.transform = '';
+        });
+        if (willOpen) {
+          panel.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          btn.querySelector('svg').style.transform = 'rotate(180deg)';
+        }
+      });
+    });
+
+    /* ===== Copiar link de convite com feedback ===== */
+    const copyBtn = document.getElementById('copyBtn');
+    const copyText = document.getElementById('copyText');
+    function setCopyState(done) {
+      copyText.textContent = done ? 'Link copiado!' : 'Copiar link de convite';
+      const old = copyBtn.querySelector('svg');
+      old.outerHTML = `<i data-lucide="${done ? 'check' : 'link'}" class="w-5 h-5 ${done ? 'text-green-400' : 'text-neon-cyan'}"></i>`;
+      lucide.createIcons();
+    }
+    async function copyInvite() {
+      // Se ainda for o placeholder, copia a URL da página
+      const text = INVITE_LINK.startsWith('#') ? location.href.split('#')[0] + INVITE_LINK : INVITE_LINK;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        // Fallback para navegadores sem Clipboard API
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        t.remove();
+      }
+      setCopyState(true);
+      setTimeout(() => setCopyState(false), 2200);
+    }
+    copyBtn.addEventListener('click', copyInvite);
+
+    /* ===== Modal de parceria ===== */
+    const modal = document.getElementById('modal');
+    function toggleModal(open) {
+      modal.classList.toggle('hidden', !open);
+      modal.classList.toggle('flex', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) document.getElementById('closeModal').focus();
+    }
+    document.getElementById('openModal').addEventListener('click', () => toggleModal(true));
+    document.getElementById('closeModal').addEventListener('click', () => toggleModal(false));
+    modal.addEventListener('click', e => { if (e.target === modal) toggleModal(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleModal(false); });
+
+    /* ===== Skyline neon do hero ===== */
+    (function skyline() {
+      const svg = document.getElementById('skyline');
+      const ns = 'http://www.w3.org/2000/svg';
+      const colors = ['#22D3EE', '#3B82F6', '#8B5CF6'];
+      let x = 0, seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // aleatório estável
+      while (x < 1000) {
+        const w = 40 + Math.floor(rnd() * 50);
+        const h = 70 + Math.floor(rnd() * 130);
+        const r = document.createElementNS(ns, 'rect');
+        r.setAttribute('x', x); r.setAttribute('y', 220 - h);
+        r.setAttribute('width', w - 3); r.setAttribute('height', h);
+        r.setAttribute('fill', 'url(#bld)');
+        r.setAttribute('stroke', colors[Math.floor(rnd() * 3)]);
+        r.setAttribute('stroke-opacity', '.45');
+        svg.appendChild(r);
+        // Janelas acesas
+        for (let wy = 220 - h + 12; wy < 208; wy += 16) {
+          for (let wx = x + 7; wx < x + w - 10; wx += 12) {
+            if (rnd() > 0.45) continue;
+            const win = document.createElementNS(ns, 'rect');
+            win.setAttribute('x', wx); win.setAttribute('y', wy);
+            win.setAttribute('width', 5); win.setAttribute('height', 7);
+            win.setAttribute('fill', colors[Math.floor(rnd() * 3)]);
+            win.setAttribute('class', 'win');
+            win.style.animationDelay = (rnd() * 4).toFixed(2) + 's';
+            svg.appendChild(win);
+          }
+        }
+        x += w;
+      }
+    })();
+  </script>
+</body>
+</html>
